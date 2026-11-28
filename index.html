@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Dateitransfer</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1e293b; color: #e2e8f0;
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 16px; box-sizing: border-box; }
+  .card { background: rgba(255,255,255,.05); border-radius: 6px; padding: 22px 24px; max-width: 420px; width: 100%;
+          box-shadow: 0 4px 6px -1px rgba(15,23,42,.2), 0 2px 4px -2px rgba(15,23,42,.2); }
+  h1 { font-size: 18px; font-weight: 500; margin: 0 0 6px; color: #fff; }
+  p { margin: 0; color: #cbd5e1; font-size: 14px; }
+  .bar { height: 3px; border-radius: 2px; background: rgba(15,23,42,.35); margin-top: 16px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 40%; background: #10b981; animation: run 1.1s ease-in-out infinite; }
+  @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  .err .bar { display: none; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <h1>Dateitransfer</h1>
+  <p id="msg">Du wirst weitergeleitet …</p>
+  <div class="bar"><i></i></div>
+</div>
+<script>
+  // Fixed address for the MyCloud file transfer. The laptop's Cloudflare Quick Tunnel gets a new random
+  // address on every restart; the laptop writes the current one into tunnel.json in this repository.
+  //   …/transfer/            -> upload page
+  //   …/transfer/#<id>       -> download page of that upload
+  (async () => {
+    const id = location.hash.slice(1).replace(/[^A-Za-z0-9_-]/g, "");
+    try {
+      const r = await fetch("tunnel.json?t=" + Date.now(), { cache: "no-store" });
+      const { url } = await r.json();
+      if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com\/$/.test(url)) throw new Error("bad url");
+      location.replace(url + id);
+    } catch (e) {
+      document.getElementById("card").className = "card err";
+      document.getElementById("msg").textContent =
+        "Der Dateitransfer ist gerade nicht erreichbar. Bitte in ein paar Minuten nochmal versuchen.";
+    }
+  })();
+</script>
+</body>
+</html>
